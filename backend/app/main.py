@@ -9,6 +9,11 @@ from sqlalchemy.ext.asyncio import AsyncSession
 from app.config import get_settings
 from app.database import close_database
 from app.dependencies import DatabaseSession
+from app.rag import (
+    RagQueryRequest,
+    RagQueryResponse,
+    query_sample_knowledge_base,
+)
 
 settings = get_settings()
 logging.basicConfig(level=settings.log_level)
@@ -42,6 +47,16 @@ app.add_middleware(
 @app.get("/health/live", tags=["health"])
 async def liveness() -> dict[str, str]:
     return {"status": "ok"}
+
+
+@app.post(
+    "/api/v1/rag/query",
+    response_model=RagQueryResponse,
+    tags=["rag"],
+    summary="Query the sample space-science knowledge base",
+)
+async def query_knowledge_base(request: RagQueryRequest) -> RagQueryResponse:
+    return query_sample_knowledge_base(request)
 
 
 @app.get("/health/ready", tags=["health"])
